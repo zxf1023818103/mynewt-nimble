@@ -46,6 +46,10 @@ nimble_port_freertos_init(TaskFunction_t host_task_fn)
      * have separate task for NimBLE host, but since something needs to handle
      * default queue it is just easier to make separate task which does this.
      */
-    xTaskCreate(host_task_fn, "ble", configMINIMAL_STACK_SIZE + 400,
+    /* at-project: +1280 (not +400). The mcumgr SMP handlers run in this task's GATT-access
+     * context; img_mgmt's upload-request struct (~600 B img_data) plus the
+     * gatt->smp->mgmt->cbor->ota_flash->flash-HAL call chain overflows the ~2 KB default,
+     * faulting the device mid-DFU (BLE drop + dead console). ~5 KB gives headroom. */
+    xTaskCreate(host_task_fn, "ble", configMINIMAL_STACK_SIZE + 1280,
                 NULL, tskIDLE_PRIORITY + 1, &host_task_h);
 }

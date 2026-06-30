@@ -23,15 +23,14 @@
 #include <stdarg.h>
 #include <stdio.h>
 
-/* Example on how to use macro to generate module logging functions */
+/* at-project: the upstream impl vprintf()s EVERY level (incl DEBUG) unconditionally, which floods
+ * the LOGUART with per-ACL/HCI/GATT traces and cripples high-throughput BLE (e.g. mcumgr DFU). We
+ * never consume NimBLE's internal logs (the app logs via rxi/at_log), so make them no-ops. */
 #define BLE_NPL_LOG_IMPL(lvl) \
         static inline void _BLE_NPL_LOG_CAT(BLE_NPL_LOG_MODULE, \
                 _BLE_NPL_LOG_CAT(_, lvl))(const char *fmt, ...)\
         {                               \
-            va_list args;               \
-            va_start(args, fmt);        \
-            vprintf(fmt, args);          \
-            va_end(args);               \
+            (void)fmt;                  \
         }
 
 #endif  /* _NIMBLE_NPL_OS_LOG_H_ */
