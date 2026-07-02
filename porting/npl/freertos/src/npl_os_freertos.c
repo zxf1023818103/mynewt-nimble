@@ -32,8 +32,10 @@ volatile uint32_t s_critical_nesting = 0;
 static inline bool
 in_isr(void)
 {
-    /* XXX hw specific! */
-    return (SCB->ICSR & SCB_ICSR_VECTACTIVE_Msk) != 0;
+    /* Portable across FreeRTOS ports: the ARM Cortex-M port reads IPSR, the RISC-V
+     * port reads its interrupt-nesting counter — both without an SoC-specific SCB
+     * probe, so no NIMBLE_NPL_OS_EXTRA_INCLUDE / #ifdef is needed. */
+    return xPortIsInsideInterrupt() != 0;
 }
 
 struct ble_npl_event *

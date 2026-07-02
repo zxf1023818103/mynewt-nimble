@@ -283,7 +283,9 @@ ble_npl_hw_set_isr(int irqn, void (*addr)(void))
 static inline uint32_t
 ble_npl_hw_enter_critical(void)
 {
-    vPortEnterCritical();
+    /* Portable FreeRTOS critical section: taskENTER_CRITICAL() maps to the right
+     * port impl (ARM vPortEnterCritical / RISC-V vTaskEnterCritical). */
+    taskENTER_CRITICAL();
     s_critical_nesting++;
     return 0;
 }
@@ -294,7 +296,7 @@ ble_npl_hw_exit_critical(uint32_t ctx)
     if (s_critical_nesting > 0) {
         s_critical_nesting--;
     }
-    vPortExitCritical();
+    taskEXIT_CRITICAL();
 }
 
 static inline bool
